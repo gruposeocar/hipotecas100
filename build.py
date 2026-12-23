@@ -12,7 +12,7 @@ ROOT = Path(__file__).parent
 DIST = ROOT / 'dist'
 sys.path.insert(0, str(ROOT))
 
-from content.empresa import SITIO, EMPRESA, INTERMEDIARIO, TODO
+from content.empresa import ANALYTICS, SITIO, EMPRESA, INTERMEDIARIO, TODO
 from content.paginas import HOME, PAGINAS_100
 from content.aval import PAGINAS_AVAL
 from content.otras import SIMULADOR, CONTACTO, LEGALES
@@ -124,6 +124,17 @@ LOGO = ('<svg viewBox="0 0 150 28" width="150" height="28" role="img" aria-label
         '<text x="0" y="21" font-family="InterVar,sans-serif" font-size="21" font-weight="900" '
         'letter-spacing="-.03em" fill="currentColor">hipotecas<tspan fill="#2563eb">100</tspan></text>'
         '</svg>')
+
+
+def analytics_html():
+    """Carga Google Analytics solo si hay identificador configurado."""
+    if not ANALYTICS:
+        return ''
+    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ANALYTICS}"></script>'
+            '<script>window.dataLayer=window.dataLayer||[];'
+            'function gtag(){dataLayer.push(arguments);}'
+            "gtag('js',new Date());"
+            f"gtag('config','{ANALYTICS}');</script>")
 
 def nav_html():
     bloques = []
@@ -266,7 +277,7 @@ def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None, noinde
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-{sch}</head>
+{sch}{analytics_html()}</head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="site-header">

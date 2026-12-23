@@ -52,3 +52,7 @@ EMPRESA = {
 # van aquí Y hay que revisar los textos legales: cambia el tratamiento de
 # datos y hay que identificarlo ante el usuario.
 INTERMEDIARIO = None
+
+# Identificador de medición de Google Analytics 4 (formato G-XXXXXXXXXX).
+# Mientras esté vacío no se carga nada: ni script, ni cookies, ni peticiones.
+ANALYTICS = ''
