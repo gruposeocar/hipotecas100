@@ -1,0 +1,54 @@
+# ---- Hipotecas 100 · Apache (Hostinger) -------------------------------
+
+# Forzar https y www
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://www.hipotecas100.es%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^ https://www.hipotecas100.es%{REQUEST_URI} [L,R=301]
+
+# Barra final en las carpetas (una sola URL por página)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !(/$|\.)
+RewriteRule ^(.*)$ /$1/ [L,R=301]
+
+ErrorDocument 404 /404.html
+DirectoryIndex index.html index.php
+
+# No servir los registros internos
+<FilesMatch "^\.(leads\.log|htaccess|nojekyll)$">
+  Require all denied
+</FilesMatch>
+
+# El despliegue por Git deja una carpeta .git dentro de la web: no debe servirse
+RedirectMatch 404 /\.git(/|$)
+<IfModule mod_rewrite.c>
+  RewriteRule ^\.git(/|$) - [F,L]
+</IfModule>
+
+# ---- Cabeceras -----------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  <FilesMatch "\.(woff2|css|js|svg|png|jpg|webp|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=600, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# ---- Compresión ----------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/svg+xml .svg
+</IfModule>
