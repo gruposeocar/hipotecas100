@@ -1,0 +1,68 @@
+name: Generar y desplegar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generar el sitio
+        run: python3 build.py
+
+      - name: Comprobar el resultado
+        run: python3 tools/comprobar.py
+
+      # --- Vía 1: deja el sitio ya generado en la rama "publicado" ---------
+      # Hostinger puede hacer pull de esa rama directamente a public_html,
+      # y así solo se publica el HTML, nunca el generador ni el contenido.
+      - name: Publicar en la rama "publicado"
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: publicado
+          enable_jekyll: false
+          commit_message: "Sitio generado desde ${{ github.sha }}"
+
+      # --- Vía 2: subida por FTP, si se configuran los secretos ------------
+      # Hace falta FTP_HOST, FTP_USER, FTP_PASSWORD y FTP_DIR en
+      # Settings -> Secrets and variables -> Actions del repositorio.
+      - name: ¿Están los secretos de FTP?
+        id: ftp
+        run: |
+          if [ -n "${{ secrets.FTP_HOST }}" ]; then
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            echo "Sin secretos de FTP: se omite la subida. El sitio está en la rama publicado."
+          fi
+
+      - name: Subir al hosting por FTP
+        if: steps.ftp.outputs.hay == 'si'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DIR }}
+          local-dir: ./dist/
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.leads.log
