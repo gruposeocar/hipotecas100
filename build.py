@@ -24,6 +24,15 @@ HOY = datetime.date.today().isoformat()
 TODAS = PAGINAS_100 + PAGINAS_AVAL + [SIMULADOR]
 
 # ------------------------------------------------------------------ utilidades
+
+def ver(ruta):
+    """Devuelve ?v=<hash> del fichero, para que el navegador no sirva caché vieja."""
+    import hashlib
+    f = ROOT / 'static' / ruta.lstrip('/')
+    if not f.exists():
+        return ''
+    return '?v=' + hashlib.md5(f.read_bytes()).hexdigest()[:8]
+
 def esc(s):
     return html.escape(str(s), quote=True)
 
@@ -275,7 +284,7 @@ def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None, noinde
 <meta property="og:url" content="{canonical}">
 <meta name="theme-color" content="#111111">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css{ver('css/site.css')}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {sch}{analytics_html()}</head>
 <body>
@@ -295,8 +304,8 @@ def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None, noinde
 {cuerpo}
 </main>
 {FOOTER}
-<script src="/js/site.js" defer></script>
-<script src="/js/sim.js" defer></script>
+<script src="/js/site.js{ver('js/site.js')}" defer></script>
+<script src="/js/sim.js{ver('js/sim.js')}" defer></script>
 </body>
 </html>'''
     destino = DIST / (slug or '') / 'index.html'
