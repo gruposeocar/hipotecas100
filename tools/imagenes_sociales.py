@@ -11,7 +11,21 @@ Las imágenes se escriben en static/img/og/, así que entran en el build normal.
 import hashlib, re, sys
 from pathlib import Path
 
-import cairocffi as cairo
+# cairo solo hace falta para DIBUJAR. build.py importa de aqui unicamente
+# nombre_de(), que es hashlib y poco mas, y en GitHub Actions no hay cairo
+# instalado: si se importara arriba, el despliegue entero se caeria por una
+# dependencia que ese paso no usa.
+try:
+    import cairocffi as cairo
+except ImportError:
+    cairo = None
+
+
+def _exigir_cairo():
+    if cairo is None:
+        raise SystemExit(
+            'Para generar las imagenes hace falta cairocffi: pip install cairocffi'
+        )
 
 RAIZ = Path(__file__).parent.parent
 SALIDA = RAIZ / 'static' / 'img' / 'og'
@@ -113,6 +127,7 @@ def nombre_de(slug):
 
 def generar(paginas, marca, color, pie, datos=None):
     """datos: slug -> texto grande que lleva esa imagen, si lo tiene."""
+    _exigir_cairo()
     datos = datos or {}
     hechas = 0
     for p in paginas:
