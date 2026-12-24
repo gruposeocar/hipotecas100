@@ -12,6 +12,11 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_URI} !(/$|\.)
 RewriteRule ^(.*)$ /$1/ [L,R=301]
 
+# Codificación explícita: sin esto los acentos y símbolos del CSS
+# se interpretan como latin-1 y se ven rotos.
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .css .js .html .xml .svg
+
 ErrorDocument 404 /404.html
 DirectoryIndex index.html index.php
 
