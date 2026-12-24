@@ -92,12 +92,12 @@ def dibujar(destino, marca, titulo, dato=None, pie=None, color=(0.07, 0.07, 0.07
 
     destino.parent.mkdir(parents=True, exist_ok=True)
     sup.write_to_png(str(destino))
-    # Son dibujos planos: en paleta de 256 colores se ven igual y pesan
-    # alrededor de una quinta parte, que importa con cientos de paginas.
+    # Son dibujos planos: con 8 colores se ven igual que con 64 y pesan la
+    # mitad, que importa cuando son cientos.
     try:
         from PIL import Image
         im = Image.open(destino).convert('RGB')
-        im.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(
+        im.quantize(colors=8, method=Image.Quantize.MEDIANCUT).save(
             destino, optimize=True)
     except Exception:
         pass

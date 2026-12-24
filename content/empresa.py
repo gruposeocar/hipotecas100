@@ -55,4 +55,4 @@ INTERMEDIARIO = None
 
 # Identificador de medición de Google Analytics 4 (formato G-XXXXXXXXXX).
 # Mientras esté vacío no se carga nada: ni script, ni cookies, ni peticiones.
-ANALYTICS = ''
+ANALYTICS = 'G-E9V054EL6F'
