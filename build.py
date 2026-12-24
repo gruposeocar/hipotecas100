@@ -120,10 +120,10 @@ GRUPOS_NAV = [
     ('Avales', [p for p in PAGINAS_AVAL]),
 ]
 
-LOGO = ('<svg viewBox="0 0 150 28" width="150" height="28" role="img" aria-label="Hipotecas 100">'
-        '<text x="0" y="21" font-family="InterVar,sans-serif" font-size="21" font-weight="900" '
-        'letter-spacing="-.03em" fill="currentColor">hipotecas<tspan fill="#2563eb">100</tspan></text>'
-        '</svg>')
+LOGO = ('<img src="/img/logo.svg" alt="Hipotecas 100" width="190" height="30" '
+        'decoding="async">')
+LOGO_BLANCO = ('<img src="/img/logo-blanco.svg" alt="Hipotecas 100" width="190" height="30" '
+               'decoding="async" loading="lazy">')
 
 
 def analytics_html():
@@ -156,7 +156,7 @@ def footer_html():
 <div class="wrap">
 <div class="foot-grid">
   <div class="foot-about">
-    <a class="brand" href="/" aria-label="Hipotecas 100 — inicio">{LOGO}</a>
+    <a class="brand" href="/" aria-label="Hipotecas 100 — inicio">{LOGO_BLANCO}</a>
     <p>{esc(EMPRESA['footer_descripcion'])}</p>
   </div>
   <div><h4>Financiación al 100%</h4><ul>{lista(PAGINAS_100)}</ul></div>
@@ -439,7 +439,7 @@ def build_sitemap(urls):
 
 def build_favicon():
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-           '<rect width="64" height="64" rx="12" fill="#111"/>'
+           '<rect width="64" height="64" rx="12" fill="#ba1515"/>'
            '<text x="32" y="44" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" '
            'font-size="30" font-weight="bold" fill="#fff">100</text></svg>')
     (DIST / 'favicon.svg').write_text(svg, encoding='utf-8')
