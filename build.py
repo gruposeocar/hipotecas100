@@ -17,6 +17,8 @@ from content.paginas import HOME, PAGINAS_100
 from content.aval import PAGINAS_AVAL
 from content.otras import SIMULADOR, CONTACTO, LEGALES
 from content.enlaces import PARES, MAX_POR_PAGINA
+from content.marcado import faq_de, howto_de
+from tools.imagenes_sociales import nombre_de as og_nombre
 
 SITE = SITIO['url']
 HOY = datetime.date.today().isoformat()
@@ -256,13 +258,24 @@ SIMULADOR_HTML = '''<div class="sim" id="sim">
 </div>'''
 
 # -------------------------------------------------------------------- plantilla
-def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None, noindex=False):
+def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None,
+           noindex=False, imagen=None):
     canonical = f'{SITE}/' if slug == '' else f'{SITE}/{slug}/'
     crumbs_html = ''
     if crumbs:
         lis = ''.join(f'<li><a href="{c[1]}">{esc(c[0])}</a></li>' if c[1] else f'<li>{esc(c[0])}</li>'
                       for c in crumbs)
         crumbs_html = f'<nav class="crumbs wrap" aria-label="Migas de pan"><ol>{lis}</ol></nav>'
+    og_imagen = ''
+    if imagen:
+        og_imagen = (f'<meta property="og:image" content="{SITE}/img/og/{imagen}">\n'
+                     f'<meta property="og:image:width" content="1200">\n'
+                     f'<meta property="og:image:height" content="630">\n'
+                     f'<meta property="og:image:alt" content="{esc(title)}">\n'
+                     f'<meta name="twitter:card" content="summary_large_image">\n'
+                     f'<meta name="twitter:title" content="{esc(title)}">\n'
+                     f'<meta name="twitter:description" content="{esc(description)}">\n'
+                     f'<meta name="twitter:image" content="{SITE}/img/og/{imagen}">\n')
     sch = ''
     if schema:
         for s in (schema if isinstance(schema, list) else [schema]):
@@ -282,6 +295,7 @@ def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None, noinde
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{canonical}">
+{og_imagen}
 <meta name="theme-color" content="#111111">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css{ver('css/site.css')}">
@@ -365,6 +379,13 @@ def build_pagina(p):
              **({'item': SITE + c[1]} if c[1] else {})}
             for i, c in enumerate(crumbs)],
     }]
+    if not faq:
+        auto = faq_de(cuerpo)
+        if auto:
+            schema.append(auto)
+        h = howto_de(cuerpo, p['h1'], p['description'])
+        if h:
+            schema.append(h)
     if faq:
         schema.append({
             '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -372,6 +393,7 @@ def build_pagina(p):
                             'acceptedAnswer': {'@type': 'Answer', 'text': plain(md(a))}}
                            for q, a in faq]})
     return pagina(slug=p['slug'], title=p['title'], description=p['description'],
+                  imagen=og_nombre(p['slug']),
                   cuerpo=cuerpo_html, schema=schema, crumbs=crumbs)
 
 def build_home():
@@ -403,6 +425,7 @@ def build_home():
         'email': SITIO['email'],
     }]
     return pagina(slug='', title=HOME['title'], description=HOME['description'],
+                  imagen=og_nombre(''),
                   cuerpo=cuerpo_html, schema=schema)
 
 def build_contacto():
@@ -413,16 +436,47 @@ def build_contacto():
 <article class="prose">{cuerpo}</article>
 <aside class="side">{formulario('Estudio', 'c')}</aside>
 </div>'''
+    migas_c = [('Inicio', '/'), (CONTACTO['menu'], '')]
     return pagina(slug=CONTACTO['slug'], title=CONTACTO['title'],
+                  imagen=og_nombre(CONTACTO['slug']),
+                  schema=[{
+                      '@context': 'https://schema.org', '@type': 'WebPage',
+                      'name': CONTACTO['title'], 'description': CONTACTO['description'],
+                      'url': f"{SITE}/{CONTACTO['slug']}/", 'inLanguage': 'es-ES',
+                      'isPartOf': {'@type': 'WebSite', 'name': SITIO['nombre'], 'url': SITE},
+                      'publisher': {'@type': 'Organization',
+                                    'name': EMPRESA['razon_social']},
+                  }, {
+                      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+                      'itemListElement': [
+                          {'@type': 'ListItem', 'position': i + 1, 'name': c[0],
+                           **({'item': SITE + c[1]} if c[1] else {})}
+                          for i, c in enumerate(migas_c)],
+                  }],
                   description=CONTACTO['description'], cuerpo=cuerpo_html,
                   crumbs=[('Inicio', '/'), (CONTACTO['menu'], '')])
 
 def build_legal(p):
+    migas = [('Inicio', '/'), (p['titulo'], '')]
+    schema_basico = [{
+        '@context': 'https://schema.org', '@type': 'WebPage',
+        'name': p['title'], 'description': p['description'],
+        'url': f"{SITE}/{p['slug']}/", 'inLanguage': 'es-ES',
+        'isPartOf': {'@type': 'WebSite', 'name': SITIO['nombre'], 'url': SITE},
+        'publisher': {'@type': 'Organization', 'name': EMPRESA['razon_social']},
+    }, {
+        '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': c[0],
+             **({'item': SITE + c[1]} if c[1] else {})}
+            for i, c in enumerate(migas)],
+    }]
     cuerpo_html = f'''<section class="hero hero-sub"><div class="wrap">
 <h1>{esc(p['titulo'])}</h1></div></section>
 <div class="wrap"><article class="prose prose-solo">{md(p['cuerpo'])}</article></div>'''
     return pagina(slug=p['slug'], title=p['title'], description=p['description'],
-                  cuerpo=cuerpo_html, crumbs=[('Inicio', '/'), (p['titulo'], '')])
+                  imagen=og_nombre(p['slug']), schema=schema_basico,
+                  cuerpo=cuerpo_html, crumbs=migas)
 
 def build_404():
     cuerpo = '''<section class="hero hero-sub"><div class="wrap">
