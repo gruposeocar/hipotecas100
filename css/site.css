@@ -298,3 +298,26 @@ section{scroll-margin-top:90px}
 .ventajas{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:11px}
 .ventajas li{display:flex;align-items:flex-start;gap:11px;line-height:1.5}
 .ventajas .tick{margin-top:.22em;color:var(--marca,var(--ink))}
+
+
+/* ---- Toques del color de marca -----------------------------------------
+   El rojo del logotipo donde guia la vista (botones, acentos, numeros de
+   paso). El cuerpo sigue en negro sobre blanco. */
+.btn{background:var(--marca);border-color:var(--marca)}
+.btn:hover{background:#9d1212;border-color:#9d1212}
+.hdr .cta{background:var(--marca)}
+.hdr .cta:hover{background:#9d1212}
+.callout{border-left-color:var(--marca)}
+.steps li::before{border-color:var(--marca);color:var(--marca)}
+.article .narrow a{color:var(--marca)}
+.ctable th{border-bottom-color:var(--marca)}
+.yes::before{color:var(--marca)}
+.card:hover{border-color:var(--marca)}
+.related a:hover{border-color:var(--marca)}
+.toc{border-left-color:var(--marca)}
+.cta-strip .btn{background:var(--marca);color:#fff;border-color:var(--marca)}
+.cta-strip .btn:hover{background:#9d1212;border-color:#9d1212}
+.sim-out .btn{background:var(--marca);color:#fff;border-color:var(--marca)}
+.sim-out .btn:hover{background:#9d1212;border-color:#9d1212}
+.btn-ghost{background:transparent;color:var(--marca);border-color:var(--marca)}
+.btn-ghost:hover{background:var(--marca);color:#fff}
