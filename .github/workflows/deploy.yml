@@ -42,8 +42,10 @@ jobs:
       # --- Vía 2: subida por FTP, si se configuran los secretos ------------
       # Hacen falta tres secretos en Settings -> Secrets and variables ->
       # Actions del repositorio: FTP_HOST, FTP_USER y FTP_PASSWORD.
-      # FTP_DIR solo si la cuenta FTP no es la general del hosting: con la
-      # general, la carpeta por defecto de abajo ya es la buena.
+      # La cuenta FTP de cada sitio (u318048193.<dominio>) ya entra
+      # directamente en su public_html, asi que no hace falta FTP_DIR.
+      # Solo se pone si se usa la cuenta general del hosting, que entra en
+      # la carpeta de usuario: entonces seria ./domains/<dominio>/public_html/
       - name: ¿Están los secretos de FTP?
         id: ftp
         run: |
@@ -61,7 +63,7 @@ jobs:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DIR || './domains/hipotecas100.es/public_html/' }}
+          server-dir: ${{ secrets.FTP_DIR || './' }}
           local-dir: ./dist/
           dangerous-clean-slate: false
           exclude: |
