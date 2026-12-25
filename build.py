@@ -16,7 +16,7 @@ from content.empresa import ANALYTICS, SITIO, EMPRESA, INTERMEDIARIO, TODO
 from content.paginas import HOME, PAGINAS_100
 from content.aval import PAGINAS_AVAL
 from content.otras import SIMULADOR, CONTACTO, LEGALES
-from content.enlaces import PARES, MAX_POR_PAGINA
+from content.enlaces import PARES, MAX_POR_PAGINA, RELACIONADAS
 from content.marcado import faq_de, howto_de
 from tools.imagenes_sociales import nombre_de as og_nombre
 
@@ -345,6 +345,16 @@ def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None,
     return canonical
 
 # ---------------------------------------------------------------------- páginas
+def relacionadas_html(slug, titulos):
+    """Bloque de paginas relacionadas, elegidas a mano en content/enlaces.py."""
+    items = RELACIONADAS.get(slug)
+    if not items:
+        return ''
+    li = ''.join(
+        f'<li><a href="/{destino}/">{esc(texto)}</a></li>'
+        for destino, texto in items if destino != slug)
+    return f'<h2 id="relacionado">Seguir leyendo</h2><ul class="relacionadas">{li}</ul>'
+
 def indice(cuerpo_html):
     h2 = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', cuerpo_html, flags=re.S)
     if len(h2) < 3:
@@ -373,6 +383,7 @@ def build_pagina(p):
 {toc}
 {cuerpo}
 {faq_html}
+{relacionadas_html(p['slug'], None)}
 </article>
 <aside class="side">{formulario(p['menu'], 'a' + slugify(p['slug']))}</aside>
 </div>'''
