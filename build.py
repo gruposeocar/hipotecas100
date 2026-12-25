@@ -137,15 +137,32 @@ LOGO_BLANCO = ('<img src="/img/logo-blanco.svg" alt="Hipotecas 100" width="190" 
                'decoding="async" loading="lazy">')
 
 
+def css_en_linea():
+    """Devuelve el CSS del sitio dentro de una etiqueta <style>.
+
+    Son menos de 20 KB y asi el navegador no tiene que pedir una segunda vez
+    al servidor antes de poder pintar nada: la hoja de estilos bloqueaba el
+    renderizado y se llevaba casi un segundo de la primera pintura.
+    """
+    f = ROOT / 'static' / 'css' / 'site.css'
+    return '<style>' + f.read_text(encoding='utf-8') + '</style>'
+
 def analytics_html():
-    """Carga Google Analytics solo si hay identificador configurado."""
+    """Carga Google Analytics una vez pintada la pagina (la visita se registra igual)."""
     if not ANALYTICS:
         return ''
-    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ANALYTICS}"></script>'
-            '<script>window.dataLayer=window.dataLayer||[];'
+    return ('<script>window.dataLayer=window.dataLayer||[];'
             'function gtag(){dataLayer.push(arguments);}'
             "gtag('js',new Date());"
-            f"gtag('config','{ANALYTICS}');</script>")
+            f"gtag('config','{ANALYTICS}');"
+            'function cargaGA(){if(window.__ga)return;window.__ga=1;'
+            'var s=document.createElement("script");s.async=1;'
+            f's.src="https://www.googletagmanager.com/gtag/js?id={ANALYTICS}";'
+            'document.head.appendChild(s);}'
+            'addEventListener("load",function(){'
+            'if("requestIdleCallback" in window){requestIdleCallback(cargaGA,{timeout:3000});}'
+            'else{setTimeout(cargaGA,1200);}'
+            '});</script>')
 
 def nav_html():
     bloques = []
@@ -298,7 +315,7 @@ def pagina(*, slug, title, description, cuerpo, schema=None, crumbs=None,
 {og_imagen}
 <meta name="theme-color" content="#111111">
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css{ver('css/site.css')}">
+{css_en_linea()}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {sch}{analytics_html()}</head>
 <body>
